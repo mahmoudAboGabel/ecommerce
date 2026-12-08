@@ -60,8 +60,7 @@ function LoginForm() {
         />
       </Field>
 
-      <SubmitButton className="bg-green-600 hover:bg-green-700 text-white" loading={loading}>{loading ? "Logging in…" : "Log in"}</SubmitButton>
-    </form>
+      <SubmitButton className="w-full" loading={loading}>{loading ? "Logging in…" : "Log in"}</SubmitButton>    </form>
   );
 }
 

@@ -1,4 +1,20 @@
 @import "tailwindcss";
+
+/* Design tokens used by formKit / AuthScreen / UserMenu / AuthGate (text-ink, border-line, bg-forest ...) */
+@theme {
+  --color-ink: #0b1f15;
+  --color-muted: #5b6b61;
+  --color-faint: #9aa59e;
+  --color-line: #e5e7eb;
+  --color-danger: #b42318;
+  --color-forest: #0d3b26;
+  --color-forest-hover: #14532d;
+  --color-canvas: #f8faf9;
+  --color-sidebar: #082f1e;
+  --color-gold: #d9b95a;
+  --color-field: #eef0ea;
+}
+
 :root { --bg: #f8faf9; --pine: #082f1e; --pill: #1c4b36; --cta: #0d3b26; }
 body { background: var(--bg); color: #0b1f15; font-family: "Inter", system-ui, "Segoe UI", Tahoma, sans-serif; }
 [dir="rtl"] body { font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; }

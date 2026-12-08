@@ -173,4 +173,4 @@ export function createUserByAdmin(values, imageFile) {
   return authRequest(`${AUTH}/CreateUserByAdmin`, { method: "POST", body: fd }).then(unwrap);
 }
 
-export const isAdmin = (user) => user?.role?.toLowerCase() === "Administrator";
+export const isAdmin = (user) => user?.role?.toLowerCase() === "administrator";
