@@ -10,13 +10,13 @@ export default function Orders() {
   const st = useApi(() => getJSON(ENDPOINTS.orderStatuses), [], []);
   const [q, setQ] = useState(""), [status, setStatus] = useState(""), [sel, setSel] = useState(null), [err, setErr] = useState("");
   const [note, setNote] = useState("");
-  const rows = useMemo(() => list.filter((o) => (!status || o.status === status) && `${o.orderNumber} ${o.customerName}`.toLowerCase().includes(q.toLowerCase())), [list, q, status]);
-  const count = (s) => String(list.filter((o) => o.status === s).length).padStart(2, "0");
+  const rows = useMemo(() => list.filter((o) => (!status || o.orderStatus === status) && `${o.orderNumber} ${o.customerName}`.toLowerCase().includes(q.toLowerCase())), [list, q, status]);
+  const count = (s) => String(list.filter((o) => o.orderStatus === s).length).padStart(2, "0");
 
   // list items may have id === 0 -> resolve the real id via GetOrderDetails (orderDto.id)
   async function details(o) {
     const d = await getJSON(ENDPOINTS.orderDetails + qs({ orderNumber: o.orderNumber }));
-    return { ...d, realId: o.id || d?.orderDto?.id };
+    return { ...d, realId: o.Id || d?.orderDto?.Id };
   }
   async function open(o) {
     setErr("");
@@ -44,23 +44,28 @@ export default function Orders() {
                   className="rounded border px-2 py-0.5 text-xs text-gray-500"><i
                       className="me-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />Live updates</span>
           </div>
-          <div className="flex flex-wrap gap-3 px-5 pb-4"><Input className="min-w-60 flex-1"
-                  placeholder="Search orders..." value={q} onChange={(e)=> setQ(e.target.value)} />
-              <Select value={status} onChange={(e)=> setStatus(e.target.value)}><option value="">All statuses</option>
-                  {["New order", "Processing", "Shipped", "Delivered", "Cancelled"].map((s) => <option key={s}>{s}
-                  </option>)}</Select>
-              <Input type="date" className="w-40" /></div>
+          <div className="flex flex-wrap gap-3 px-5 pb-4">
+            <Input className="min-w-60 flex-1" placeholder="Search orders..." value={q} onChange={(e)=> setQ(e.target.value)} />
+                <Select value={status} onChange={(e)=> setStatus(e.target.value)}>
+                    <option value="">All statuses</option>
+                    {["Pending", "Paid", "Shipped", "Delivered", "Confirmed", "Cancelled"].map((s) => <option key={s}>{s}
+                    </option>)}
+                </Select>
+            <Input type="date" className="w-40" /></div>
           <Notice offline={offline} error={err} />
           <Table cols={["Order", "Customer" , "Date" , "Payment" , "Amount" , "Status" , "Actions" ]}>{rows.map((o) => (
               <tr key={o.orderNumber}>
                 <td className="px-4 py-3 font-semibold">{o.orderNumber}</td>
-                <td className="px-4"><span className="flex items-center gap-2">
-                        <Avatar name={o.customerName} />{o.customerName}</span></td>
-                <td className="px-4 text-xs text-gray-500">{fmtDate(o.date)}</td>
-                <td className="px-4 text-xs">{o.paymentMethod} - {o.paymentStatus}</td>
-                <td className="px-4 font-medium">{egp(o.amount)}</td>
                 <td className="px-4">
-                    <Badge>{o.status}</Badge>
+                    <span className="flex items-center gap-2">
+                        <Avatar name={o.customerName} />{o.customerName}
+                    </span>
+                </td>
+                <td className="px-4 text-xs text-gray-500">{fmtDate(o.orderDate)}</td>
+                <td className="px-4 text-xs">{o.payment}</td>
+                <td className="px-4 font-medium">{egp(o.totalAmount)}</td>
+                <td className="px-4">
+                    <Badge>{o.orderStatus}</Badge>
                 </td>
                 <td className="px-4">
                     <button onClick={()=> open(o)}>
@@ -73,18 +78,29 @@ export default function Orders() {
       </Card>
       {sel && <Modal title={`Order ${sel.orderDto?.orderNumber ?? "" }`} onClose={()=> setSel(null)}>
           <Notice error={err} />
-          <ol className="mb-4 space-y-2 border-s-2 border-emerald-200 ps-4 text-sm">{history.map((h, i) => <li key={i}>
-                  <Badge>{h.statusName || h.status}</Badge> <span className="text-xs text-gray-500">{fmtDate(h.date ||
-                      h.createdAt)} {h.note}</span>
-              </li>)}
-              {!history.length && <li className="text-gray-500">Pending → Paid (online) → admin updates appear here.
-              </li>}</ol>
+          <ol className="mb-4 space-y-2 border-s-2 border-emerald-200 ps-4 text-sm">
+            {history.map((h, i) => 
+                <li key={i}>
+                    <Badge>{h.statusName || h.status}</Badge> <span className="text-xs text-gray-500">{fmtDate(h.date ||
+                        h.createdAt)} {h.note}</span>
+                </li>)}
+            {!history.length && <li className="text-gray-500">Pending → Paid (online) → admin updates appear here.</li>}
+            </ol>
           <Input placeholder="Note (optional)" value={note} onChange={(e)=> setNote(e.target.value)} />
-          <div className="mt-3 flex flex-wrap gap-2">{(st.list.length ? st.list : [{ id: 1, name: "Processing" }, { id:
-              2, name: "Shipped" }, { id: 3, name: "Delivered" }]).map((s) => (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(st.list.length ? st.list : 
+            [
+                { id: 1, name: "Pending" },
+                { id: 2, name: "Paid" }, 
+                { id: 3, name: "Shipped" },
+                { id: 4, name: "Delivered" },
+                { id: 5, name: "Cancelled" },
+                { id: 6, name: "Confirmed" }
+            ]).map((s) => (
               <span key={s.id} className="flex">
                   <Btn variant="ghost" onClick={()=> setOrderStatus(s.id)}>Set {s.name}</Btn>
-              </span>))}</div>
+              </span>))}
+            </div>
           <Btn className="mt-3" variant="ghost" onClick={()=> addHistory(st.list[0]?.id ?? 1)}>Add history entry</Btn>
       </Modal>}
   </>);

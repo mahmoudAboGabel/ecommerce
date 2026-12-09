@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { clearTokens, fetchMe, getTokens, login, logout } from "@/lib/auth";
+import { clearTokens, fetchMe, getTokens, isAdmin, login, logout } from "@/lib/auth";
 
 const AuthContext = createContext(null);
 
@@ -12,11 +12,11 @@ export function useAuth() {
 }
 
 export default function AuthProvider({ children }) {
-  // loading | authenticated | unauthenticated
+  // loading | authenticated | unauthenticated | forbidden
   const [status, setStatus] = useState("loading");
   const [user, setUser] = useState(null);
 
-  // أول ما الموقع يفتح: نشوف فيه جلسة محفوظة ولا لأ
+  // عند فتح الموقع: تحقق من صلاحية الجلسة والدور من الـ API.
   useEffect(() => {
     let cancelled = false;
 
@@ -25,17 +25,18 @@ export default function AuthProvider({ children }) {
         setStatus("unauthenticated");
         return;
       }
+
       try {
         const me = await fetchMe();
-        if (!cancelled) {
-          setUser(me);
-          setStatus("authenticated");
-        }
+        if (cancelled) return;
+
+        setUser(me);
+        setStatus(isAdmin(me) ? "authenticated" : "forbidden");
       } catch (err) {
         if (cancelled) return;
         if (err.status === 401 || err.status === 403) clearTokens();
         setUser(null);
-        setStatus("unauthenticated");
+        setStatus(err.status === 403 ? "forbidden" : "unauthenticated");
       }
     })();
 
@@ -44,7 +45,7 @@ export default function AuthProvider({ children }) {
     };
   }, []);
 
-  // الجلسة خلصت (فشل تجديد التوكن) من أي مكان في التطبيق
+  // انتهاء الجلسة بسبب فشل تجديد التوكن.
   useEffect(() => {
     const onExpired = () => {
       setUser(null);
@@ -56,8 +57,27 @@ export default function AuthProvider({ children }) {
 
   const signIn = useCallback(async (email, password) => {
     const session = await login(email, password);
-    setUser(session.user);
-    setStatus("authenticated");
+
+    try {
+      // بعض أنظمة الدخول تعيد بيانات المستخدم مع login،
+      // ولو لم تُرجع الدور نستعلم عنه من /me.
+      const currentUser = session.user ?? await fetchMe();
+      setUser(currentUser);
+
+      if (!isAdmin(currentUser)) {
+        setStatus("forbidden");
+        return { forbidden: true };
+      }
+
+      setStatus("authenticated");
+      return { forbidden: false };
+    } catch (err) {
+      if (err.status === 403) {
+        setUser(null);
+        setStatus("forbidden");
+      }
+      throw err;
+    }
   }, []);
 
   const signOut = useCallback(async () => {
@@ -66,6 +86,10 @@ export default function AuthProvider({ children }) {
     setStatus("unauthenticated");
   }, []);
 
-  const value = useMemo(() => ({ status, user, signIn, signOut }), [status, user, signIn, signOut]);
+  const value = useMemo(
+    () => ({ status, user, signIn, signOut }),
+    [status, user, signIn, signOut]
+  );
+
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
