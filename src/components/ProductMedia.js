@@ -202,4 +202,8 @@ export default function ProductMedia({ product, onSaved }) {
       </div>
     </div>
   );
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 79e5cf17a7520deedf4f372b32a02c53446c06b4
