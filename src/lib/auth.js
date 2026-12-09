@@ -173,4 +173,33 @@ export function createUserByAdmin(values, imageFile) {
   return authRequest(`${AUTH}/CreateUserByAdmin`, { method: "POST", body: fd }).then(unwrap);
 }
 
-export const isAdmin = (user) => user?.role?.toLowerCase() === "administrator";
+// تحقق من الدور القادم من استجابة الـ API فقط؛ لا نعتمد على قيمة يحددها المتصفح.
+export function isAdmin(user) {
+  if (!user || typeof user !== "object") return false;
+
+  const roleValues = [
+    user.role,
+    user.roleName,
+    user.Role,
+    user.RoleName,
+    user.roles,
+    user.Roles,
+    user["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"],
+    user.user?.role,
+    user.user?.roleName,
+    user.user?.roles,
+  ];
+
+  const names = roleValues.flatMap((value) => {
+    if (Array.isArray(value)) return value;
+    return value == null ? [] : [value];
+  }).map((value) => {
+    if (typeof value === "string") return value;
+    if (value && typeof value === "object") {
+      return value.name ?? value.roleName ?? value.Name ?? value.RoleName ?? "";
+    }
+    return "";
+  });
+
+  return names.some((name) => ["administrator", "admin"].includes(String(name).trim().toLowerCase()));
+}
