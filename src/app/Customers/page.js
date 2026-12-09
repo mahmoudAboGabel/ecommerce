@@ -9,13 +9,13 @@ import { Avatar, Badge, Card, Input, Notice, PageHeader, StatCard, Table, egp, f
 export default function Customers() {
   const { list, offline, reload } = useApi(() => getJSON(ENDPOINTS.users), mock.customers, []);
   const [q, setQ] = useState(""), [sel, setSel] = useState(null);
-  const rows = useMemo(() => list.filter((c) => `${c.fullName} ${c.email}`.toLowerCase().includes(q.toLowerCase())), [list, q]);
-  const spend = list.reduce((s, c) => s + (c.lifetimeSpend || 0), 0);
+  const rows = useMemo(() => list.filter((c) => `${c.name} ${c.email}`.toLowerCase().includes(q.toLowerCase())), [list, q]);
+  const spend = list.reduce((s, c) => s + (c.lifetimespend || 0), 0);
   return (<>
     <PageHeader title="Customer directory" subtitle="Know your customers and their purchase history." />
     <div className="grid gap-4 sm:grid-cols-3">
       <StatCard icon={Users} label="registered customers" value={list.length.toLocaleString()} />
-      <StatCard icon={Sparkles} label="New customers" value={list.filter((c)=> Date.now() - new Date(c.joinedAt)
+      <StatCard icon={Sparkles} label="New customers" value={list.filter((c)=> Date.now() - new Date(c.joined)
         < 30 * 864e5).length} />
         <StatCard icon={Wallet} label="Lifetime spend" value={egp(spend)} />
     </div>
@@ -29,20 +29,20 @@ export default function Customers() {
         <tr key={c.id}>
           <td className="px-4 py-3">
             <div className="flex items-center gap-3">
-              <Avatar name={c.fullName} />
+              <Avatar name={c.name} />
               <div>
-                <div className="font-medium">{c.fullName}</div>
+                <div className="font-medium">{c.name}</div>
                 <div className="text-xs text-gray-400">{c.email}</div>
               </div>
             </div>
           </td>
-          <td className="px-4">{c.city}</td>
+          <td className="px-4">{c.cityName}</td>
           <td className="px-4">
-            <Badge tone="gray">{c.role || "Customer"}</Badge>
+            <Badge tone="gray">{c.roleName || "Customer"}</Badge>
           </td>
-          <td className="px-4">{c.ordersCount}</td>
-          <td className="px-4 font-medium">{egp(c.lifetimeSpend)}</td>
-          <td className="px-4 text-xs text-gray-500">{fmtDate(c.joinedAt)}</td>
+          <td className="px-4">{c.countOrders}</td>
+          <td className="px-4 font-medium">{egp(c.lifetimespend)}</td>
+          <td className="px-4 text-xs text-gray-500">{fmtDate(c.joined)}</td>
           <td className="px-4"><button onClick={()=> setSel(c)}>
               <Eye size={16} /></button></td>
         </tr>))}</Table>
