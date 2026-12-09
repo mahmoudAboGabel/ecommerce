@@ -58,18 +58,26 @@ export default function AuthProvider({ children }) {
   const signIn = useCallback(async (email, password) => {
     const session = await login(email, password);
 
-    // بعض أنظمة الدخول تعيد بيانات المستخدم مع login،
-    // ولو لم تُرجع الدور نستعلم عنه من /me.
-    const currentUser = session.user ?? await fetchMe();
-    setUser(currentUser);
+    try {
+      // بعض أنظمة الدخول تعيد بيانات المستخدم مع login،
+      // ولو لم تُرجع الدور نستعلم عنه من /me.
+      const currentUser = session.user ?? await fetchMe();
+      setUser(currentUser);
 
-    if (!isAdmin(currentUser)) {
-      setStatus("forbidden");
-      return { forbidden: true };
+      if (!isAdmin(currentUser)) {
+        setStatus("forbidden");
+        return { forbidden: true };
+      }
+
+      setStatus("authenticated");
+      return { forbidden: false };
+    } catch (err) {
+      if (err.status === 403) {
+        setUser(null);
+        setStatus("forbidden");
+      }
+      throw err;
     }
-
-    setStatus("authenticated");
-    return { forbidden: false };
   }, []);
 
   const signOut = useCallback(async () => {
