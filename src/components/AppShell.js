@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Activity, Bell, ChevronDown, Globe, LayoutGrid, Package, Search, Settings, Shirt,
-  ShoppingBag, Tag, UserPlus, Users, Wallet, BarChart3, HelpCircle,
+  Bell, ChevronDown, Globe, LayoutGrid, Package, Search, Settings, Shirt,
+  ShoppingBag, Tag, UserPlus, Users, Wallet, BarChart3, HelpCircle,Database,Info
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import UserMenu from "@/components/UserMenu";
@@ -18,14 +18,15 @@ const NAV = [
   { href: "/Customers", en: "Customers", ar: "العملاء", icon: Users },
   { href: "/Promotions", en: "Promotions", ar: "العروض", icon: Tag },
   { href: "/Payments", en: "Payments", ar: "المدفوعات", icon: Wallet },
-  { href: "/Overview#activity", en: "Activity log", ar: "سجل النشاط", icon: Activity },
+  { href: "/Settings", en: "Settings Products", ar: "أعدادات المنتجات", icon: Database },
   { href: "/team", en: "Team", ar: "الفريق", icon: UserPlus, adminOnly: true },
+  { href: "/Info", en: "Information", ar: "المعلومات", icon: Info, adminOnly: true },
 ];
-const BOTTOM = [
-  { href: "/Overview#reports", en: "Reports", ar: "التقارير", icon: BarChart3 },
-  { href: "/Overview#help", en: "Help center", ar: "مركز المساعدة", icon: HelpCircle },
-  { href: "/Settings", en: "Settings", ar: "الإعدادات", icon: Settings },
-];
+// const BOTTOM = [
+//   { href: "/Overview#reports", en: "Reports", ar: "التقارير", icon: BarChart3 },
+//   { href: "/Overview#help", en: "Help center", ar: "مركز المساعدة", icon: HelpCircle },
+//   { href: "/Settings", en: "Settings", ar: "الإعدادات", icon: Settings },
+// ];
 
 // Defined at module level (not inside AppShell) so it isn't re-created / remounted on every render.
 function NavItem({ item, path, lang }) {
@@ -64,10 +65,10 @@ export default function AppShell({ children }) {
         </div>
         <div className="mb-2 px-3 text-[11px] tracking-widest text-emerald-100/40">{lang === "ar" ? "مساحة العمل" : "WORKSPACE"}</div>
         <nav className="space-y-1">{items.map((i) => <NavItem key={i.en} item={i} path={path} lang={lang} />)}</nav>
-        <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
+        {/* <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
           <div className="mb-2 px-3 text-[11px] tracking-widest text-emerald-100/40">{lang === "ar" ? "رؤى المتجر" : "STORE INSIGHTS"}</div>
           {BOTTOM.map((i) => <NavItem key={i.en} item={i} path={path} lang={lang} />)}
-        </div>
+        </div> */}
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-[#e5e7eb] bg-[#f8faf9]/95 px-6 py-3 backdrop-blur">

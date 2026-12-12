@@ -22,12 +22,23 @@ function Section({ name, cfg }) {
   const slug = form.slug || slugify(form.name);
 
   async function save(e) {
-    e.preventDefault(); setErr("");
+    e.preventDefault(); 
+    setErr("");
     try {
       const body = { Name: form.name, name: form.name, Slug: slug, slug, Description: form.description, IsActive: true, ...(editId ? { Id: editId, id: editId } : {}) };
-      if (cfg.form) { const fd = new FormData(); Object.entries({ Name: form.name, Description: form.description, Slug: slug, IsActive: true, ...(editId ? { Id: editId } : {}) }).forEach(([k, v]) => fd.append(k, v)); if (form.file) fd.append("ImageFile", form.file); editId ? await putFormData(cfg.upd(), fd) : await postFormData(cfg.url, fd); }
-      else editId ? await putJSON(cfg.upd({ id: editId }), body) : await postJSON(cfg.url, body);
-      setForm({ name: "", slug: "", description: "" }); setEditId(null); reload();
+      if (cfg.form) 
+        { 
+          const fd = new FormData(); 
+          Object.entries({ Name: form.name, Description: form.description, Slug: slug, IsActive: true, ...(editId ? { Id: editId } : {}) }).forEach(([k, v]) => fd.append(k, v)); 
+          if (form.file) 
+            fd.append("ImageFile", form.file); 
+          editId ? await putFormData(cfg.upd(), fd) : await postFormData(cfg.url, fd); 
+        }
+      else editId ? await putJSON(cfg.upd({ id: editId }), body) : 
+      await postJSON(cfg.url, body);
+      setForm({ name: "", slug: "", description: "" }); 
+      setEditId(null); 
+      reload();
     } catch (x) { setErr(x.message); }
   }
   async function del(r) { if (!confirm(`Delete ${r.name}? Linked products/subcategories may block this.`)) return; try { await deleteRequest(cfg.del(r)); reload(); } catch (x) { setErr(x.message); } }
@@ -37,10 +48,29 @@ function Section({ name, cfg }) {
       <Input className="max-w-56" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
       {cfg.slug && <Input className="max-w-56" placeholder={`Slug: ${slugify(form.name) || "auto"}`} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />}
       {cfg.form && <Input className="max-w-56" type="file" accept="image/*" onChange={(e) => setForm({ ...form, file: e.target.files[0] })} />}
-      <Btn type="submit"><Plus size={16} />{editId ? "Update" : "Add"}</Btn></form>
-    <Table cols={["Name", ...(cfg.slug ? ["Slug"] : []), "Actions"]}>{list.map((r) => (
-      <tr key={r.id}><td className="px-4 py-3">{r.name}</td>{cfg.slug && <td className="px-4 text-gray-500">{r.slug}</td>}
-        <td className="px-4"><div className="flex gap-3"><button onClick={() => { setEditId(r.id); setForm({ name: r.name, slug: r.slug || "", description: r.description || "" }); }}><Pencil size={16} /></button><button onClick={() => del(r)}><Trash2 size={16} /></button></div></td></tr>))}</Table></Card>);
+      <Btn type="submit">
+        <Plus size={16} />
+          {editId ? "Update" : "Add"}
+      </Btn>
+    </form>
+    <Table cols={["Name", ...(cfg.slug ? ["Slug"] : []),"Description", "Actions" ]}>{list.map((r) => (
+      <tr key={r.id}>
+        <td className="px-4 py-3">{r.name}</td>
+        {cfg.slug && <td className="px-4 text-gray-500">{r.slug}</td>}
+        <td className="px-4 text-gray-500">{r.description}</td>
+        <td className="px-4">
+      <div className="flex gap-3">
+        <button onClick={()=> { setEditId(r.id); setForm({ name: r.name, slug: r.slug || "",
+          description: r.description || "" }); }}>
+          <Pencil size={16} />
+        </button>
+        <button onClick={()=> del(r)}>
+          <Trash2 size={16} />
+        </button>
+      </div>
+    </td>
+  </tr>))}</Table>
+</Card>);
 }
 
 export default function Settings() {

@@ -1,5 +1,4 @@
 "use client";
-
 import { useMemo, useState } from "react";
 import { Eye, Sparkles, Clock, Truck, CheckCircle2, Package, RefreshCw } from "lucide-react";
 import { ENDPOINTS, getJSON, putJSON, postJSON, qs } from "../Apiconfig";
@@ -8,10 +7,6 @@ import {
   Avatar, Badge, Btn, Card, Input, Modal, Notice, PageHeader, Select,
   StatCard, Table, egp, fmtDate, useApi
 } from "@/components/ui";
-<<<<<<< HEAD
-=======
-
->>>>>>> cf564e4009d08e863ba3d682a644e73539798022
 const STATUS_FALLBACK = [
   { id: 1, name: "Pending" },
   { id: 2, name: "Paid" },
@@ -20,12 +15,6 @@ const STATUS_FALLBACK = [
   { id: 5, name: "Cancelled" },
   { id: 6, name: "Confirmed" },
 ];
-<<<<<<< HEAD
-=======
-
-const orderCode = (id) => `ORD-${id}`;
->>>>>>> cf564e4009d08e863ba3d682a644e73539798022
-
 const orderCode = (id) => `ORD-${id}`;
 export default function Orders() {
   const { list, offline, reload } = useApi(() => getJSON(ENDPOINTS.orders), mock.orders, []);
@@ -352,8 +341,5 @@ export default function Orders() {
       )}
     </>
   );
-<<<<<<< HEAD
+ HEAD
 }
-=======
-}
->>>>>>> cf564e4009d08e863ba3d682a644e73539798022

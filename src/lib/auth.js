@@ -157,21 +157,48 @@ export async function logout() {
 }
 
 // إضافة موظف بصلاحيات أدمن (للأدمن المسجل دخوله فقط)
+
 export function createUserByAdmin(values, imageFile) {
   const fd = new FormData();
-  fd.append("FullName", values.fullName);
-  fd.append("Email", values.email);
-  fd.append("PhoneNumber", values.phoneNumber);
+
+  fd.append("FullName", values.fullName.trim());
+  fd.append("Email", values.email.trim());
+  fd.append("PhoneNumber", values.phoneNumber.trim());
   fd.append("Password", values.password);
   fd.append("ConfirmPassword", values.confirmPassword);
-  if (values.area) fd.append("Area", values.area);
-  if (values.address) fd.append("Address", values.address);
+
+  // إرسال CityId كرقم صحيح
+  const cityId = Number(values.CityId);
+
+  if (!Number.isInteger(cityId) || cityId < 1) {
+    throw new Error("Please select a valid city.");
+  }
+
+  fd.append("CityId", String(cityId));
+
+  fd.append("Area", values.area.trim());
+  fd.append("Address", values.address.trim());
+
   fd.append("EmailConfirmed", "true");
-  if (DEFAULT_ROLE_NAME) fd.append("RoleName", DEFAULT_ROLE_NAME);
-  if (imageFile) fd.append("FormFile", imageFile);
-  // مفيش Content-Type هنا: المتصفح بيحطه مع الـ boundary
-  return authRequest(`${AUTH}/CreateUserByAdmin`, { method: "POST", body: fd }).then(unwrap);
+
+  if (DEFAULT_ROLE_NAME) {
+    fd.append("RoleName", DEFAULT_ROLE_NAME);
+  }
+
+  if (imageFile) {
+    fd.append("FormFile", imageFile);
+  }
+
+  // لا تضف Content-Type يدوياً مع FormData
+  return authRequest(
+    `${AUTH}/CreateUserByAdmin`,
+    {
+      method: "POST",
+      body: fd
+    }
+  ).then(unwrap);
 }
+
 
 // تحقق من الدور القادم من استجابة الـ API فقط؛ لا نعتمد على قيمة يحددها المتصفح.
 export function isAdmin(user) {
@@ -202,8 +229,4 @@ export function isAdmin(user) {
   });
 
   return names.some((name) => ["administrator", "admin"].includes(String(name).trim().toLowerCase()));
-//<<<<<<< HEAD
 }
-//=======
-
-//>>>>>>> 79e5cf17a7520deedf4f372b32a02c53446c06b4
